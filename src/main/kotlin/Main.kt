@@ -1,5 +1,3 @@
-package app
-
 import ui.MenuView
 
 fun main() {
