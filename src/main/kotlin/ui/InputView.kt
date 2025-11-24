@@ -1,5 +1,7 @@
 package ui
 
+import util.Utils
+
 class InputView {
 
     fun inputDate(): String {
@@ -7,7 +9,7 @@ class InputView {
             print("날짜(YYYY-MM-DD): ")
             val value = readln().trim()
 
-            if (value.length == 10 && value[4] == '-' && value[7] == '-') {
+            if (Utils.isValidDate(value)) {
                 return value
             }
 
@@ -18,10 +20,13 @@ class InputView {
     fun inputAmount(): Int {
         while (true) {
             print("금액: ")
-            val number = readln().trim().toIntOrNull()
+            val value = readln().trim()
 
-            if (number != null && number >= 0) return number
-            println("❗ 금액은 0 이상의 숫자를 입력하세요.")
+            if (Utils.isValidAmount(value)) {
+                return value.toInt()
+            }
+
+            println("❗ 금액은 0 이상의 숫자로 입력하세요.")
         }
     }
 
