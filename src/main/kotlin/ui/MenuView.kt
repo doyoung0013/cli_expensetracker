@@ -2,6 +2,8 @@ package ui
 
 class MenuView {
 
+    private val inputView = InputView()
+
     fun start() {
         println("==============================")
         println("   💰 Kotlin Expense Tracker")
