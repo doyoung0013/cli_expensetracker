@@ -1,6 +1,8 @@
 package ui
 
 import util.Utils
+import util.InvalidDateException
+import util.InvalidAmountException
 
 class InputView {
 
@@ -9,11 +11,12 @@ class InputView {
             print("날짜(YYYY-MM-DD): ")
             val value = readln().trim()
 
-            if (Utils.isValidDate(value)) {
+            try {
+                Utils.validateDate(value)
                 return value
+            } catch (e: InvalidDateException) {
+                println("❗ 잘못된 날짜 형식입니다. 다시 입력하세요. (${e.message})")
             }
-
-            println("❗ 날짜 형식이 올바르지 않습니다. 예: 2025-11-24")
         }
     }
 
@@ -22,11 +25,12 @@ class InputView {
             print("금액: ")
             val value = readln().trim()
 
-            if (Utils.isValidAmount(value)) {
+            try {
+                Utils.validateAmount(value)
                 return value.toInt()
+            } catch (e: InvalidAmountException) {
+                println("❗ 금액 입력 오류: ${e.message}")
             }
-
-            println("❗ 금액은 0 이상의 숫자로 입력하세요.")
         }
     }
 

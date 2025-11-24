@@ -1,44 +1,42 @@
 package data
 
 import domain.model.Transaction
+import util.FileLoadException
+import util.FileSaveException
 import java.io.File
 
 class FileManager(private val filePath: String = "transactions.json") {
 
     fun load(): List<Transaction> {
-        val file = File(filePath)
+        try {
+            val file = File(filePath)
 
-        if (!file.exists()) {
-            file.writeText("[]")
-            return emptyList()
+            if (!file.exists()) {
+                file.writeText("[]")
+                return emptyList()
+            }
+
+            val text = file.readText().trim()
+            if (text.isEmpty() || text == "[]") return emptyList()
+
+            return parseJson(text)
+
+        } catch (e: Exception) {
+            throw FileLoadException("파일을 불러오는 중 오류 발생: ${e.message}")
         }
-
-        val text = file.readText().trim()
-        if (text.isEmpty() || text == "[]") return emptyList()
-
-        val list = mutableListOf<Transaction>()
-        val items = text.removePrefix("[").removeSuffix("]")
-            .split("},")
-            .map { it.trim().trimEnd(',') + "}" }
-
-        for (item in items) {
-            if (item.length < 5) continue
-
-            val map = jsonToMap(item)
-            val t = Transaction(
-                type = map["type"] ?: "",
-                date = map["date"] ?: "",
-                amount = map["amount"]?.toIntOrNull() ?: 0,
-                category = map["category"] ?: "",
-                memo = map["memo"] ?: ""
-            )
-            list.add(t)
-        }
-        return list
     }
 
     fun save(list: List<Transaction>) {
-        val jsonItems = list.joinToString(",\n") { t ->
+        try {
+            val json = stringifyJson(list)
+            File(filePath).writeText(json)
+        } catch (e: Exception) {
+            throw FileSaveException("파일 저장 실패: ${e.message}")
+        }
+    }
+
+    private fun stringifyJson(list: List<Transaction>): String {
+        val items = list.joinToString(",\n") { t ->
             """
             {
               "type": "${t.type}",
@@ -49,24 +47,38 @@ class FileManager(private val filePath: String = "transactions.json") {
             }
             """.trimIndent()
         }
-
-        val json = "[\n$jsonItems\n]"
-        File(filePath).writeText(json)
+        return "[\n$items\n]"
     }
 
-    private fun jsonToMap(json: String): Map<String, String> {
-        val result = mutableMapOf<String, String>()
-        val cleaned = json.removePrefix("{").removeSuffix("}")
+    private fun parseJson(text: String): List<Transaction> {
+        val items = text.removePrefix("[").removeSuffix("]")
+            .split("},")
+            .map { it.trim().trimEnd(',') + "}" }
 
-        val pairs = cleaned.split(",")
-        for (p in pairs) {
-            val parts = p.split(":")
-            if (parts.size < 2) continue
+        val list = mutableListOf<Transaction>()
 
-            val key = parts[0].trim().removeSurrounding("\"")
-            val value = parts[1].trim().removeSurrounding("\"")
-            result[key] = value
+        for (i in items) {
+            if (i.length < 5) continue
+            val map = i.removePrefix("{").removeSuffix("}")
+                .split(",")
+                .associate {
+                    val parts = it.split(":")
+                    val key = parts[0].trim().removeSurrounding("\"")
+                    val value = parts[1].trim().removeSurrounding("\"")
+                    key to value
+                }
+
+            list.add(
+                Transaction(
+                    type = map["type"] ?: "",
+                    date = map["date"] ?: "",
+                    amount = map["amount"]?.toIntOrNull() ?: 0,
+                    category = map["category"] ?: "",
+                    memo = map["memo"] ?: ""
+                )
+            )
         }
-        return result
+
+        return list
     }
 }

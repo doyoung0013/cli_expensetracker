@@ -2,22 +2,21 @@ package util
 
 object Utils {
 
-    fun isValidDate(value: String): Boolean {
-        if (value.length != 10) return false
-        if (value[4] != '-' || value[7] != '-') return false
+    fun validateDate(value: String) {
+        if (value.length != 10) throw InvalidDateException("날짜 길이가 잘못됨")
+        if (value[4] != '-' || value[7] != '-') throw InvalidDateException("날짜 구분자 오류")
 
-        val year = value.substring(0, 4).toIntOrNull() ?: return false
-        val month = value.substring(5, 7).toIntOrNull() ?: return false
-        val day = value.substring(8, 10).toIntOrNull() ?: return false
+        val year = value.substring(0, 4).toIntOrNull() ?: throw InvalidDateException("연도 오류")
+        val month = value.substring(5, 7).toIntOrNull() ?: throw InvalidDateException("월 오류")
+        val day = value.substring(8, 10).toIntOrNull() ?: throw InvalidDateException("일 오류")
 
-        if (month !in 1..12) return false
-        if (day !in 1..31) return false
-
-        return year > 0
+        if (month !in 1..12) throw InvalidDateException("월 범위 오류")
+        if (day !in 1..31) throw InvalidDateException("일 범위 오류")
+        if (year <= 0) throw InvalidDateException("연도 범위 오류")
     }
 
-    fun isValidAmount(value: String): Boolean {
-        val num = value.toIntOrNull() ?: return false
-        return num >= 0
+    fun validateAmount(value: String) {
+        val n = value.toIntOrNull() ?: throw InvalidAmountException("숫자가 아님")
+        if (n < 0) throw InvalidAmountException("음수 금액 불가")
     }
 }
